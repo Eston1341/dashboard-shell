@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1e3a5f">
+  <title>マイダッシュボード</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #f4f6f9;
+      font-family: sans-serif;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: none;
+    }
+    #setup {
+      display: none;
+      padding: 24px;
+      max-width: 420px;
+      margin: 60px auto;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    #setup h1 {
+      font-size: 18px;
+      color: #1e3a5f;
+      margin-bottom: 12px;
+    }
+    #setup p {
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+    #gasUrl {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    #saveBtn {
+      width: 100%;
+      padding: 12px;
+      background: #1e3a5f;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="setup">
+    <h1>初期設定</h1>
+    <p>マイダッシュボードのGASウェブアプリURL（/execで終わるもの）を貼り付けて保存してね。URLはこの端末の中にだけ保存されるよ。</p>
+    <input type="url" id="gasUrl" placeholder="https://script.google.com/macros/s/.../exec">
+    <button id="saveBtn">保存して開く</button>
+  </div>
+
+  <iframe id="appFrame" allow="clipboard-read; clipboard-write"></iframe>
+
+  <script>
+    const STORAGE_KEY = 'my_dashboard_gas_url';
+    const setupDiv = document.getElementById('setup');
+    const appFrame = document.getElementById('appFrame');
+    const urlInput = document.getElementById('gasUrl');
+    const saveBtn = document.getElementById('saveBtn');
+
+    // URLに ?reset=1 が付いていたら保存済みURLを消去
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('reset') === '1') {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+
+    function openApp(url) {
+      setupDiv.style.display = 'none';
+      appFrame.src = url;
+      appFrame.style.display = 'block';
+    }
+
+    const savedUrl = localStorage.getItem(STORAGE_KEY);
+    if (savedUrl) {
+      openApp(savedUrl);
+    } else {
+      setupDiv.style.display = 'block';
+    }
+
+    saveBtn.addEventListener('click', () => {
+      const val = urlInput.value.trim();
+      if (!val.startsWith('https://script.google.com/')) {
+        alert('https://script.google.com/ から始まるURLを入力してね');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, val);
+      openApp(val);
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
